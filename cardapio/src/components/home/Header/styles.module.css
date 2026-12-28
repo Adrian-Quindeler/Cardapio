@@ -215,10 +215,20 @@
 }
 
 @media (max-width: 768px) {
+	/* Ao rolar, a linha da marca sai da tela e só as categorias ficam fixas.
+	   O deslocamento soma borda, padding superior, linha da marca e row-gap. */
 	.header {
-		top: 0.5rem;
+		--brand-row: 3.25rem;
+
+		top: calc(-1px - 0.75rem - var(--brand-row) - 0.625rem);
+		grid-template-rows: var(--brand-row) auto;
 		margin-top: 0.5rem;
 		border-radius: var(--radius-lg);
+	}
+
+	/* Mantém a marca visível com o painel de horários aberto ou foco de teclado nela. */
+	.header:has(.status[aria-expanded="true"], .brand :focus-visible) {
+		top: 0.5rem;
 	}
 
 	.logo img {
