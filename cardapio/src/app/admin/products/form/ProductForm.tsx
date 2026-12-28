@@ -1,8 +1,8 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { ImageField } from "@/components/admin/ImageField";
 import styles from "../../admin-form.module.css";
 
 export type ProductFormData = {
@@ -169,180 +169,172 @@ export function ProductForm({ product, categories, subcategories }: ProductFormP
 
 	return (
 		<form className={styles.form} onSubmit={handleSubmit} noValidate>
-			<div className={styles.grid}>
-				<label className={styles.label} htmlFor="name">
-					Nome
-					<input
-						id="name"
-						name="name"
-						type="text"
-						className={styles.input}
-						value={name}
-						onChange={(e) => setName(e.target.value)}
-						required
-						disabled={submitting}
-					/>
-				</label>
+			<fieldset className={styles.group}>
+				<legend className={styles.groupTitle}>Informações</legend>
+				<div className={styles.grid}>
+					<label className={styles.label} htmlFor="name">
+						Nome
+						<input
+							id="name"
+							name="name"
+							type="text"
+							className={styles.input}
+							value={name}
+							onChange={(e) => setName(e.target.value)}
+							required
+							disabled={submitting}
+						/>
+					</label>
 
-				<label className={styles.label} htmlFor="categoryId">
-					Categoria
-					<select
-						id="categoryId"
-						name="categoryId"
-						className={styles.input}
-						value={categoryId}
-						onChange={(e) => {
-							setCategoryId(e.target.value);
-							setSubcategoryId("");
-						}}
-						required
-						disabled={submitting}
-					>
-						<option value="">Selecione uma categoria</option>
-						{categories.map((category) => (
-							<option key={category.id} value={category.id}>{category.name}</option>
-						))}
-					</select>
-				</label>
+					<label className={styles.label} htmlFor="categoryId">
+						Categoria
+						<select
+							id="categoryId"
+							name="categoryId"
+							className={styles.input}
+							value={categoryId}
+							onChange={(e) => {
+								setCategoryId(e.target.value);
+								setSubcategoryId("");
+							}}
+							required
+							disabled={submitting}
+						>
+							<option value="">Selecione uma categoria</option>
+							{categories.map((category) => (
+								<option key={category.id} value={category.id}>{category.name}</option>
+							))}
+						</select>
+					</label>
 
-				<label className={styles.label} htmlFor="subcategoryId">
-					Subcategoria
-					<select
-						id="subcategoryId"
-						name="subcategoryId"
-						className={styles.input}
-						value={subcategoryId}
-						onChange={(e) => setSubcategoryId(e.target.value)}
-						required
-						disabled={submitting || !categoryId}
-					>
-						<option value="">Selecione uma subcategoria</option>
-						{filteredSubcategories.map((sub) => (
-							<option key={sub.id} value={sub.id}>{sub.name}</option>
-						))}
-					</select>
-				</label>
+					<label className={styles.label} htmlFor="subcategoryId">
+						Subcategoria
+						<select
+							id="subcategoryId"
+							name="subcategoryId"
+							className={styles.input}
+							value={subcategoryId}
+							onChange={(e) => setSubcategoryId(e.target.value)}
+							required
+							disabled={submitting || !categoryId}
+						>
+							<option value="">Selecione uma subcategoria</option>
+							{filteredSubcategories.map((sub) => (
+								<option key={sub.id} value={sub.id}>{sub.name}</option>
+							))}
+						</select>
+					</label>
 
-				<label className={styles.label} htmlFor="description">
-					Descrição
-					<input
-						id="description"
-						name="description"
-						type="text"
-						className={styles.input}
-						value={description}
-						onChange={(e) => setDescription(e.target.value)}
-						disabled={submitting}
-					/>
-				</label>
-
-				<div className={styles.label}>
-					Imagem
-					<input
-						id="image"
-						name="image"
-						type="file"
-						accept="image/jpeg,image/png,image/webp"
-						className={styles.input}
-						onChange={handleImageChange}
-						disabled={submitting}
-					/>
-					{previewUrl ? (
-						<div style={{ marginTop: "0.75rem" }}>
-							<Image
-								src={previewUrl}
-								alt="Pré-visualização"
-								width={160}
-								height={160}
-								unoptimized
-								style={{ objectFit: "cover", borderRadius: "4px" }}
-							/>
-							<button
-								type="button"
-								className={styles.cancel}
-								onClick={handleRemoveImage}
-								disabled={submitting}
-								style={{ marginTop: "0.5rem" }}
-							>
-								Remover imagem
-							</button>
-						</div>
-					) : null}
+					<label className={`${styles.label} ${styles.full}`} htmlFor="description">
+						Descrição
+						<textarea
+							id="description"
+							name="description"
+							rows={3}
+							className={styles.input}
+							value={description}
+							onChange={(e) => setDescription(e.target.value)}
+							disabled={submitting}
+						/>
+					</label>
 				</div>
+			</fieldset>
 
-				<label className={styles.label} htmlFor="displayOrder">
-					Ordem de exibição
-					<input
-						id="displayOrder"
-						name="displayOrder"
-						type="number"
-						className={styles.input}
-						value={displayOrder}
-						onChange={(e) => setDisplayOrder(Number(e.target.value))}
+			<fieldset className={styles.group}>
+				<legend className={styles.groupTitle}>Preços</legend>
+				<div className={styles.grid}>
+					<label className={styles.label} htmlFor="retailPrice">
+						Preço varejo (R$)
+						<input
+							id="retailPrice"
+							name="retailPrice"
+							type="number"
+							min={0}
+							step="0.01"
+							className={styles.input}
+							value={retailPrice}
+							onChange={(e) => setRetailPrice(Number(e.target.value))}
+							disabled={submitting}
+						/>
+					</label>
+
+					<label className={styles.label} htmlFor="wholesalePrice">
+						Preço atacado (R$)
+						<input
+							id="wholesalePrice"
+							name="wholesalePrice"
+							type="number"
+							min={0}
+							step="0.01"
+							className={styles.input}
+							value={wholesalePrice}
+							onChange={(e) => setWholesalePrice(Number(e.target.value))}
+							disabled={submitting}
+						/>
+						<span className={styles.hint}>Deixe 0 para não mostrar no cardápio</span>
+					</label>
+
+					<label className={styles.label} htmlFor="wholesaleQuantity">
+						Quantidade mínima atacado
+						<input
+							id="wholesaleQuantity"
+							name="wholesaleQuantity"
+							type="number"
+							min={1}
+							step={1}
+							className={styles.input}
+							value={wholesaleQuantity}
+							onChange={(e) => setWholesaleQuantity(Number(e.target.value))}
+							disabled={submitting}
+						/>
+					</label>
+				</div>
+			</fieldset>
+
+			<fieldset className={styles.group}>
+				<legend className={styles.groupTitle}>Foto e exibição</legend>
+				<div className={styles.grid}>
+					<ImageField
+						id="image"
+						label="Foto do produto"
+						previewUrl={previewUrl}
+						previewAlt="Pré-visualização do produto"
+						onChange={handleImageChange}
+						onRemove={handleRemoveImage}
 						disabled={submitting}
 					/>
-				</label>
 
-				<label className={styles.label} htmlFor="wholesalePrice">
-					Preço atacado
-					<input
-						id="wholesalePrice"
-						name="wholesalePrice"
-						type="number"
-						step="0.01"
-						className={styles.input}
-						value={wholesalePrice}
-						onChange={(e) => setWholesalePrice(Number(e.target.value))}
-						disabled={submitting}
-					/>
-				</label>
+					<label className={styles.label} htmlFor="displayOrder">
+						Ordem de exibição
+						<input
+							id="displayOrder"
+							name="displayOrder"
+							type="number"
+							className={styles.input}
+							value={displayOrder}
+							onChange={(e) => setDisplayOrder(Number(e.target.value))}
+							disabled={submitting}
+						/>
+					</label>
 
-				<label className={styles.label} htmlFor="wholesaleQuantity">
-					Quantidade mínima atacado
-					<input
-						id="wholesaleQuantity"
-						name="wholesaleQuantity"
-						type="number"
-						min={1}
-						step={1}
-						className={styles.input}
-						value={wholesaleQuantity}
-						onChange={(e) => setWholesaleQuantity(Number(e.target.value))}
-						disabled={submitting}
-					/>
-				</label>
+					<label className={styles.label} htmlFor="status">
+						Status
+						<select
+							id="status"
+							name="status"
+							className={styles.input}
+							value={status}
+							onChange={(e) => setStatus(e.target.value)}
+							disabled={submitting}
+						>
+							<option value="active">Ativo</option>
+							<option value="inactive">Inativo</option>
+						</select>
+					</label>
+				</div>
+			</fieldset>
 
-				<label className={styles.label} htmlFor="retailPrice">
-					Preço varejo
-					<input
-						id="retailPrice"
-						name="retailPrice"
-						type="number"
-						step="0.01"
-						className={styles.input}
-						value={retailPrice}
-						onChange={(e) => setRetailPrice(Number(e.target.value))}
-						disabled={submitting}
-					/>
-				</label>
-
-				<label className={styles.label} htmlFor="status">
-					Status
-					<select
-						id="status"
-						name="status"
-						className={styles.input}
-						value={status}
-						onChange={(e) => setStatus(e.target.value)}
-						disabled={submitting}
-					>
-						<option value="active">Ativo</option>
-						<option value="inactive">Inativo</option>
-					</select>
-				</label>
-			</div>
-
-			{error ? <p className={styles.error}>{error}</p> : null}
+			{error ? <p className={styles.error} role="alert">{error}</p> : null}
 
 			<div className={styles.actions}>
 				<button

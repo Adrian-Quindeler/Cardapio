@@ -53,7 +53,6 @@ export function AdminFilterDrawer({
 			/>
 			<aside className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="admin-filters-title">
 				<header className={styles.header}>
-					<span />
 					<h2 id="admin-filters-title" className={styles.title}>
 						Filtros
 					</h2>
@@ -71,7 +70,7 @@ export function AdminFilterDrawer({
 					<div className={styles.body}>{children}</div>
 					<div className={styles.footer}>
 						<button type="submit" className={styles.search}>
-							Buscar
+							Aplicar filtros
 						</button>
 						<button type="button" className={styles.clear} onClick={onClear}>
 							Limpar filtros

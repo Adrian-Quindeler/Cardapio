@@ -91,7 +91,7 @@ export function AdminSidebar({
         <span className={styles.logo}>
           <Image
             src={logoUrl}
-            alt={brandName}
+            alt=""
             width={40}
             height={40}
           />
@@ -130,6 +130,7 @@ export function AdminSidebar({
               key={item.href}
               href={item.href}
               className={styles.link}
+              aria-current={active ? "page" : undefined}
               data-active={active ? "true" : "false"}
               title={collapsed ? item.label : undefined}
               onClick={onNavigate}

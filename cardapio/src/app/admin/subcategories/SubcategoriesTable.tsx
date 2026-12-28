@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Filter } from "lucide-react";
+import { AdminListToolbar } from "@/components/admin/AdminListToolbar";
+import { StatusBadge } from "@/components/admin/StatusBadge";
 import {
 	AdminFilterDrawer,
 	FilterField,
@@ -58,6 +59,8 @@ export function SubcategoriesTable({ subcategories, categories }: SubcategoriesT
 		[subcategories, applied],
 	);
 
+	const activeFilters = Object.values(applied).filter((value) => value.trim()).length;
+
 	function openFilters() {
 		setDraft(applied);
 		setOpen(true);
@@ -76,15 +79,18 @@ export function SubcategoriesTable({ subcategories, categories }: SubcategoriesT
 
 	return (
 		<>
-			<div className={styles.toolbar}>
-				<Link href="/admin/subcategories/form" className={styles.newButton}>
-					Novo
-				</Link>
-				<button type="button" className={styles.filterButton} onClick={openFilters}>
-					Filtro
-					<Filter size={16} />
-				</button>
-			</div>
+			<AdminListToolbar
+				summary={
+					activeFilters > 0
+						? `${visible.length} de ${subcategories.length} subcategorias`
+						: `${visible.length} ${visible.length === 1 ? "subcategoria" : "subcategorias"}`
+				}
+				newHref="/admin/subcategories/form"
+				newLabel="Nova subcategoria"
+				activeFilters={activeFilters}
+				onOpenFilters={openFilters}
+				onClearFilters={handleClear}
+			/>
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
 					<thead>
@@ -99,23 +105,27 @@ export function SubcategoriesTable({ subcategories, categories }: SubcategoriesT
 						{visible.length === 0 ? (
 							<tr>
 								<td className={styles.emptyCell} colSpan={4}>
-									Nenhum registro encontrado.
+									{activeFilters > 0
+										? "Nada encontrado com esses filtros. Tente limpar os filtros."
+										: "Nenhuma subcategoria cadastrada ainda. Use “Nova subcategoria” para começar."}
 								</td>
 							</tr>
 						) : (
 							visible.map((subcategoria) => (
 								<tr key={subcategoria.id} className={styles.clickableRow}>
-									<td>
+									<td data-label="Ordem">{subcategoria.displayOrder}</td>
+									<td data-label="Nome">
 										<Link
 											href={`/admin/subcategories/form?id=${subcategoria.id}`}
 											className={styles.stretchedLink}
 										>
-											{subcategoria.displayOrder}
+											{subcategoria.name}
 										</Link>
 									</td>
-									<td>{subcategoria.name}</td>
-									<td>{subcategoria.categoryName}</td>
-									<td>{subcategoria.status}</td>
+									<td data-label="Categoria">{subcategoria.categoryName}</td>
+									<td data-label="Status">
+										<StatusBadge status={subcategoria.status} />
+									</td>
 								</tr>
 							))
 						)}
@@ -135,7 +145,7 @@ export function SubcategoriesTable({ subcategories, categories }: SubcategoriesT
 						className={filterFieldStyles.input}
 						value={draft.name}
 						onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
-						placeholder="Nome"
+						placeholder="Digite parte do nome"
 					/>
 				</FilterField>
 				<FilterField label="Categoria">

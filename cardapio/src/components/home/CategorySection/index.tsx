@@ -37,39 +37,48 @@ export default function CategorySection({ category, subcategoryList }: CategoryS
 	const activeSubcategory =
 		subcategoryList.find((subcategory) => subcategory.id === activeSubcategoryId) ??
 		subcategoryList[0];
-	const description = category.description || "Escolha o seu favorito";
+	const description = category.description || (subcategoryList.length > 0 ? "Escolha o seu favorito" : "");
+
+	const titleId = `${category.id}-title`;
 
 	return (
-		<section id={category.slug} className={styles.section}>
+		<section id={category.slug} className={styles.section} aria-labelledby={titleId}>
 			<header className={styles.header}>
-				<div className={styles.titleBlock}>
-					<h2 className={styles.title}>{category.name}</h2>
-					<p className={styles.description}>{description}</p>
-				</div>
+				<h2 id={titleId} className={styles.title}>
+					{category.name}
+				</h2>
+				{description ? <p className={styles.description}>{description}</p> : null}
 			</header>
 
-			<div className={styles.chips} role="tablist" aria-label={`Subcategorias de ${category.name}`}>
-				{subcategoryList.map((subcategory) => {
-					const isActive = activeSubcategoryId === subcategory.id;
+			{subcategoryList.length > 0 ? (
+				<div
+					className={styles.chips}
+					role="group"
+					aria-label={`Subcategorias de ${category.name}`}
+				>
+					{subcategoryList.map((subcategory) => {
+						const isActive = activeSubcategoryId === subcategory.id;
 
-					return (
-						<button
-							key={subcategory.id}
-							type="button"
-							role="tab"
-							aria-selected={isActive}
-							className={
-								isActive
-									? `${styles.chip} ${styles.chipActive}`
-									: styles.chip
-							}
-							onClick={() => setActiveSubcategoryId(subcategory.id)}
-						>
-							{subcategory.name}
-						</button>
-					);
-				})}
-			</div>
+						return (
+							<button
+								key={subcategory.id}
+								type="button"
+								aria-pressed={isActive}
+								className={
+									isActive
+										? `${styles.chip} ${styles.chipActive}`
+										: styles.chip
+								}
+								onClick={() => setActiveSubcategoryId(subcategory.id)}
+							>
+								{subcategory.name}
+							</button>
+						);
+					})}
+				</div>
+			) : (
+				<p className={styles.description}>Nenhum produto disponível no momento.</p>
+			)}
 
 			{activeSubcategory && (
 				<SubcategorySection

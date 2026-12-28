@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Filter } from "lucide-react";
+import { AdminListToolbar } from "@/components/admin/AdminListToolbar";
+import { StatusBadge } from "@/components/admin/StatusBadge";
 import {
 	AdminFilterDrawer,
 	FilterField,
@@ -71,6 +72,8 @@ export function ProductsTable({ products, categories, subcategories }: ProductsT
 		? subcategories.filter((subcategory) => subcategory.categoryId === draft.categoryId)
 		: subcategories;
 
+	const activeFilters = Object.values(applied).filter((value) => value.trim()).length;
+
 	function openFilters() {
 		setDraft(applied);
 		setOpen(true);
@@ -102,15 +105,18 @@ export function ProductsTable({ products, categories, subcategories }: ProductsT
 
 	return (
 		<>
-			<div className={styles.toolbar}>
-				<Link href="/admin/products/form" className={styles.newButton}>
-					Novo
-				</Link>
-				<button type="button" className={styles.filterButton} onClick={openFilters}>
-					Filtro
-					<Filter size={16} />
-				</button>
-			</div>
+			<AdminListToolbar
+				summary={
+					activeFilters > 0
+						? `${visible.length} de ${products.length} produtos`
+						: `${visible.length} ${visible.length === 1 ? "produto" : "produtos"}`
+				}
+				newHref="/admin/products/form"
+				newLabel="Novo produto"
+				activeFilters={activeFilters}
+				onOpenFilters={openFilters}
+				onClearFilters={handleClear}
+			/>
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
 					<thead>
@@ -126,24 +132,28 @@ export function ProductsTable({ products, categories, subcategories }: ProductsT
 						{visible.length === 0 ? (
 							<tr>
 								<td className={styles.emptyCell} colSpan={5}>
-									Nenhum registro encontrado.
+									{activeFilters > 0
+										? "Nada encontrado com esses filtros. Tente limpar os filtros."
+										: "Nenhum produto cadastrado ainda. Use “Novo produto” para começar."}
 								</td>
 							</tr>
 						) : (
 							visible.map((produto) => (
 								<tr key={produto.id} className={styles.clickableRow}>
-									<td>
+									<td data-label="Ordem">{produto.displayOrder}</td>
+									<td data-label="Nome">
 										<Link
 											href={`/admin/products/form?id=${produto.id}`}
 											className={styles.stretchedLink}
 										>
-											{produto.displayOrder}
+											{produto.name}
 										</Link>
 									</td>
-									<td>{produto.name}</td>
-									<td>{produto.categoryName}</td>
-									<td>{produto.subcategoryName}</td>
-									<td>{produto.status}</td>
+									<td data-label="Categoria">{produto.categoryName}</td>
+									<td data-label="Subcategoria">{produto.subcategoryName}</td>
+									<td data-label="Status">
+										<StatusBadge status={produto.status} />
+									</td>
 								</tr>
 							))
 						)}
@@ -193,7 +203,7 @@ export function ProductsTable({ products, categories, subcategories }: ProductsT
 						className={filterFieldStyles.input}
 						value={draft.name}
 						onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
-						placeholder="Nome"
+						placeholder="Digite parte do nome"
 					/>
 				</FilterField>
 			</AdminFilterDrawer>

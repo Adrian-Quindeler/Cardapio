@@ -1,5 +1,23 @@
 .main {
 	display: flex;
 	flex-direction: column;
-	padding-bottom: 0.75rem;
+	gap: 1.5rem;
+	width: var(--page-width);
+	margin: 1rem auto 0;
+}
+
+.empty {
+	margin: 0;
+	padding: 3rem 1.5rem;
+	border-radius: var(--radius-xl);
+	background: var(--mamute-white);
+	color: var(--mamute-muted);
+	text-align: center;
+}
+
+@media (max-width: 768px) {
+	.main {
+		gap: 1rem;
+		margin-top: 0.75rem;
+	}
 }

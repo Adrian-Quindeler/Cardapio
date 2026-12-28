@@ -3,7 +3,7 @@
   flex: 1;
   width: 100%;
   min-height: 100dvh;
-  background: #f0f2f7;
+  background: var(--mamute-bg);
 }
 
 .column {
@@ -15,8 +15,7 @@
 
 .content {
   flex: 1;
-  padding: 1.5rem 1.75rem 2rem;
-  overflow: auto;
+  padding: 2rem;
 }
 
 .backdrop {
@@ -30,6 +29,6 @@
 
 @media (max-width: 720px) {
   .content {
-    padding: 1rem;
+    padding: 1rem 1rem 2rem;
   }
 }

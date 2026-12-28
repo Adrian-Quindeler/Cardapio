@@ -12,6 +12,11 @@ function initialsFromName(name: string) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+const ROLE_LABEL: Record<string, string> = {
+  admin: "Administrador",
+  manager: "Gerente",
+};
+
 type AdminHeaderProps = {
   mobileOpen: boolean;
   onMenuClick: () => void;
@@ -23,6 +28,9 @@ export function AdminHeader({ mobileOpen, onMenuClick }: AdminHeaderProps) {
   const { session, isPending } = useAuth();
 
   const showBack = pathname !== "/admin";
+  // Do formulário volta para a lista; da lista, para o painel.
+  const isForm = pathname.endsWith("/form");
+  const backHref = isForm ? pathname.slice(0, -"/form".length) : "/admin";
   const displayName =
     session?.user.name || session?.user.username || session?.user.email || "";
   const role = (session?.user as { role?: string } | undefined)?.role ?? "";
@@ -45,17 +53,15 @@ export function AdminHeader({ mobileOpen, onMenuClick }: AdminHeaderProps) {
           <button
             type="button"
             className={styles.back}
-            onClick={() => router.push("/admin")}
-            aria-label="Voltar ao painel"
+            onClick={() => router.push(backHref)}
+            aria-label={isForm ? "Voltar à lista" : "Voltar ao painel"}
           >
             <ArrowLeft size={18} strokeWidth={2.2} />
           </button>
-        ) : (
-          <span className={styles.backSpacer} aria-hidden="true" />
-        )}
+        ) : null}
       </div>
 
-      <div id="admin-page-title" className={styles.title} />
+      <h1 id="admin-page-title" className={styles.title} />
 
       <div className={styles.user}>
         {isPending ? (
@@ -64,7 +70,7 @@ export function AdminHeader({ mobileOpen, onMenuClick }: AdminHeaderProps) {
           <>
             <div className={styles.userText}>
               <span className={styles.userName}>{displayName}</span>
-              {role ? <span className={styles.userRole}>{role}</span> : null}
+              {role ? <span className={styles.userRole}>{ROLE_LABEL[role] ?? role}</span> : null}
             </div>
             <span className={styles.avatar} aria-hidden="true">
               {initials}

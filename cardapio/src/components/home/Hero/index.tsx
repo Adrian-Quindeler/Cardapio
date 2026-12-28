@@ -16,17 +16,15 @@ export default function Hero({ heroImageUrl, heroAlt }: HeroProps) {
 
 	return (
 		<section id="hero" className={styles.hero} aria-label="Destaque">
-			<div className={styles.media}>
-				<Image
-					className={styles.heroImage}
-					src={src}
-					alt={alt}
-					width={1980}
-					height={434}
-					priority
-					sizes="100vw"
-				/>
-			</div>
+			<Image
+				className={styles.heroImage}
+				src={src}
+				alt={alt}
+				width={1983}
+				height={671}
+				priority
+				sizes="(max-width: 1296px) 100vw, 1248px"
+			/>
 		</section>
 	);
 }

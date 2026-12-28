@@ -36,6 +36,7 @@ export function StoreHoursForm({ hours }: StoreHoursFormProps) {
   const router = useRouter();
   const [days, setDays] = useState<DayHours[]>(() => buildInitialState(hours));
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   function updateDay(index: number, patch: Partial<DayHours>) {
@@ -47,6 +48,7 @@ export function StoreHoursForm({ hours }: StoreHoursFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setSaved(false);
     setSubmitting(true);
 
     try {
@@ -65,6 +67,7 @@ export function StoreHoursForm({ hours }: StoreHoursFormProps) {
         return;
       }
 
+      setSaved(true);
       router.refresh();
     } catch {
       setError("Algo deu errado. Tente novamente em instantes.");
@@ -74,52 +77,64 @@ export function StoreHoursForm({ hours }: StoreHoursFormProps) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.grid} style={{ gridTemplateColumns: "1fr" }}>
-        {days.map((day, index) => (
-          <div
-            key={day.dayOfWeek}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "10rem 1fr 1fr auto",
-              alignItems: "center",
-              gap: "0.75rem",
-            }}
-          >
-            <span className={styles.label} style={{ marginBottom: 0 }}>
-              {DAY_LABELS[day.dayOfWeek]}
-            </span>
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit}
+      onChange={() => setSaved(false)}
+      noValidate
+    >
+      <div className={styles.days}>
+        {days.map((day, index) => {
+          const dayLabel = DAY_LABELS[day.dayOfWeek];
 
-            <input
-              type="time"
-              className={styles.input}
-              value={day.openTime ?? ""}
-              onChange={(e) => updateDay(index, { openTime: e.target.value || null })}
-              disabled={submitting || day.isClosed}
-            />
+          return (
+            <div
+              key={day.dayOfWeek}
+              className={styles.day}
+              role="group"
+              aria-label={dayLabel}
+            >
+              <span className={styles.dayName}>{dayLabel}</span>
 
-            <input
-              type="time"
-              className={styles.input}
-              value={day.closeTime ?? ""}
-              onChange={(e) => updateDay(index, { closeTime: e.target.value || null })}
-              disabled={submitting || day.isClosed}
-            />
+              <label className={styles.label}>
+                Abre às
+                <input
+                  type="time"
+                  className={styles.input}
+                  value={day.openTime ?? ""}
+                  onChange={(e) => updateDay(index, { openTime: e.target.value || null })}
+                  disabled={submitting || day.isClosed}
+                />
+              </label>
 
-            <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.88rem", fontWeight: 600, color: "var(--mamute-blue)" }}>
-              <input
-                type="checkbox"
-                checked={day.isClosed}
-                onChange={(e) => updateDay(index, { isClosed: e.target.checked })}
-                disabled={submitting}
-              />
-              Fechado
-            </label>
-          </div>
-        ))}
+              <label className={styles.label}>
+                Fecha às
+                <input
+                  type="time"
+                  className={styles.input}
+                  value={day.closeTime ?? ""}
+                  onChange={(e) => updateDay(index, { closeTime: e.target.value || null })}
+                  disabled={submitting || day.isClosed}
+                />
+              </label>
+
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={day.isClosed}
+                  onChange={(e) => updateDay(index, { isClosed: e.target.checked })}
+                  disabled={submitting}
+                />
+                Fechado
+              </label>
+            </div>
+          );
+        })}
       </div>
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+
+      {saved ? <p className={styles.success} role="status">Horários salvos.</p> : null}
 
       <div className={styles.actions}>
         <button

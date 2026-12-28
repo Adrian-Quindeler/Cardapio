@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Filter } from "lucide-react";
+import { AdminListToolbar } from "@/components/admin/AdminListToolbar";
+import { StatusBadge } from "@/components/admin/StatusBadge";
 import {
 	AdminFilterDrawer,
 	FilterField,
@@ -40,6 +41,8 @@ export function CategoriesTable({ categories }: CategoriesTableProps) {
 		[categories, applied.name],
 	);
 
+	const activeFilters = Object.values(applied).filter((value) => value.trim()).length;
+
 	function openFilters() {
 		setDraft(applied);
 		setOpen(true);
@@ -58,15 +61,18 @@ export function CategoriesTable({ categories }: CategoriesTableProps) {
 
 	return (
 		<>
-			<div className={styles.toolbar}>
-				<Link href="/admin/categories/form" className={styles.newButton}>
-					Novo
-				</Link>
-				<button type="button" className={styles.filterButton} onClick={openFilters}>
-					Filtro
-					<Filter size={16} />
-				</button>
-			</div>
+			<AdminListToolbar
+				summary={
+					activeFilters > 0
+						? `${visible.length} de ${categories.length} categorias`
+						: `${visible.length} ${visible.length === 1 ? "categoria" : "categorias"}`
+				}
+				newHref="/admin/categories/form"
+				newLabel="Nova categoria"
+				activeFilters={activeFilters}
+				onOpenFilters={openFilters}
+				onClearFilters={handleClear}
+			/>
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
 					<thead>
@@ -82,24 +88,28 @@ export function CategoriesTable({ categories }: CategoriesTableProps) {
 						{visible.length === 0 ? (
 							<tr>
 								<td className={styles.emptyCell} colSpan={5}>
-									Nenhum registro encontrado.
+									{activeFilters > 0
+										? "Nada encontrado com esses filtros. Tente limpar os filtros."
+										: "Nenhuma categoria cadastrada ainda. Use “Nova categoria” para começar."}
 								</td>
 							</tr>
 						) : (
 							visible.map((categoria) => (
 								<tr key={categoria.id} className={styles.clickableRow}>
-									<td>
+									<td data-label="Ordem">{categoria.displayOrder}</td>
+									<td data-label="Nome">
 										<Link
 											href={`/admin/categories/form?id=${categoria.id}`}
 											className={styles.stretchedLink}
 										>
-											{categoria.displayOrder}
+											{categoria.name}
 										</Link>
 									</td>
-									<td>{categoria.name}</td>
-									<td>{categoria.description}</td>
-									<td>{categoria.slug}</td>
-									<td>{categoria.status}</td>
+									<td data-label="Descrição">{categoria.description}</td>
+									<td data-label="Slug">{categoria.slug}</td>
+									<td data-label="Status">
+										<StatusBadge status={categoria.status} />
+									</td>
 								</tr>
 							))
 						)}
@@ -119,7 +129,7 @@ export function CategoriesTable({ categories }: CategoriesTableProps) {
 						className={filterFieldStyles.input}
 						value={draft.name}
 						onChange={(event) => setDraft({ name: event.target.value })}
-						placeholder="Nome"
+						placeholder="Digite parte do nome"
 					/>
 				</FilterField>
 			</AdminFilterDrawer>

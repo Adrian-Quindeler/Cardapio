@@ -21,16 +21,23 @@ interface SubcategorySectionProps {
 
 export default function SubcategorySection({ subcategory, productList }: SubcategorySectionProps) {
 	return (
-		<section className={styles.section} aria-label={subcategory.name}>
-			<div className={styles.grid}>
-				{productList.map((product, index) => (
-					<ProductCard
-						key={product.id}
-						product={product}
-						style={{ animationDelay: `${index * 40}ms` }}
-					/>
-				))}
-			</div>
+		<section aria-label={subcategory.name}>
+			{productList.length === 0 ? (
+				<p className={styles.empty}>
+					Nenhum produto disponível em {subcategory.name} no momento.
+				</p>
+			) : (
+				<ul className={styles.grid}>
+					{productList.map((product, index) => (
+						<li key={product.id}>
+							<ProductCard
+								product={product}
+								style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+							/>
+						</li>
+					))}
+				</ul>
+			)}
 		</section>
 	);
 }

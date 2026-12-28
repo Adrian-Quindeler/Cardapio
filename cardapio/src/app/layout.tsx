@@ -21,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
-      <body className={`${quicksand.variable} ${styles.body}`}>
+    <html lang="pt-BR" data-scroll-behavior="smooth" className={quicksand.variable}>
+      <body className={styles.body}>
         {children}
       </body>
     </html>

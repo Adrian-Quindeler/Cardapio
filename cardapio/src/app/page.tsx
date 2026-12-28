@@ -24,6 +24,12 @@ export default async function HomePage() {
 					heroAlt={storeSettings?.heroAlt}
 				/>
 
+				{categoryList.length === 0 ? (
+					<p className={styles.empty}>
+						Nosso cardápio está sendo atualizado. Volte daqui a pouco!
+					</p>
+				) : null}
+
 				{categoryList.map((category) => {
 					const { subcategories: subcategoryList, ...categoryData } = category;
 
@@ -37,7 +43,7 @@ export default async function HomePage() {
 				})}
 			</main>
 
-			<Footer />
+			<Footer storeSettings={storeSettings} storeHours={storeHours} />
 		</>
 	);
 }

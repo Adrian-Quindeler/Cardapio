@@ -1,0 +1,111 @@
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+}
+
+.label {
+  color: var(--mamute-blue);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.content[data-shape="wide"] {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.preview {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  width: 8rem;
+  aspect-ratio: 1;
+  border: 1px dashed var(--mamute-control-line);
+  border-radius: var(--radius-md);
+  background: var(--mamute-surface-alt);
+  color: var(--mamute-muted);
+}
+
+.content[data-shape="wide"] .preview {
+  width: 100%;
+  max-width: 32rem;
+  aspect-ratio: 3;
+}
+
+.preview img {
+  object-fit: cover;
+}
+
+.controls {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.buttons {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.choose,
+.remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--mamute-control-line);
+  border-radius: var(--radius-full);
+  background: var(--mamute-white);
+  color: var(--mamute-blue);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.choose:hover {
+  background: var(--mamute-blue-soft);
+}
+
+.input:focus-visible + .choose {
+  outline: 3px solid var(--mamute-blue);
+  outline-offset: 2px;
+}
+
+.input:disabled + .choose,
+.remove:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.remove {
+  border-color: transparent;
+  color: var(--mamute-error);
+}
+
+.remove:hover:not(:disabled) {
+  background: var(--mamute-error-soft);
+}
+
+.hint {
+  color: var(--mamute-muted);
+  font-size: max(0.8125rem, 12px);
+}

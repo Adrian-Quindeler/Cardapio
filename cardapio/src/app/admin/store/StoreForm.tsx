@@ -1,8 +1,8 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { ImageField } from "@/components/admin/ImageField";
 import styles from "../admin-form.module.css";
 
 export type StoreFormData = {
@@ -58,6 +58,7 @@ export function StoreForm({ settings }: StoreFormProps) {
   const [logoPreview, setLogoPreview] = useState<string | null>(settings?.logoUrl || null);
   const [heroPreview, setHeroPreview] = useState<string | null>(settings?.heroImageUrl || null);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   function handleLogoChange(event: ChangeEvent<HTMLInputElement>) {
@@ -89,6 +90,7 @@ export function StoreForm({ settings }: StoreFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setSaved(false);
     setSubmitting(true);
 
     try {
@@ -131,6 +133,7 @@ export function StoreForm({ settings }: StoreFormProps) {
         return;
       }
 
+      setSaved(true);
       router.refresh();
     } catch (uploadError) {
       setError(
@@ -144,8 +147,13 @@ export function StoreForm({ settings }: StoreFormProps) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.grid}>
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit}
+      onChange={() => setSaved(false)}
+      noValidate
+    >
+      <div className={`${styles.grid} ${styles.gridWide}`}>
         <label className={styles.label} htmlFor="brandName">
           Nome da marca
           <input
@@ -160,76 +168,29 @@ export function StoreForm({ settings }: StoreFormProps) {
           />
         </label>
 
-        <div className={styles.label}>
-          Logo
-          <input
-            id="logo"
-            name="logo"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className={styles.input}
-            onChange={handleLogoChange}
-            disabled={submitting}
-          />
-          {logoPreview ? (
-            <div style={{ marginTop: "0.75rem" }}>
-              <Image
-                src={logoPreview}
-                alt="Pré-visualização do logo"
-                width={120}
-                height={120}
-                unoptimized
-                style={{ objectFit: "contain", borderRadius: "4px" }}
-              />
-              <button
-                type="button"
-                className={styles.cancel}
-                onClick={handleRemoveLogo}
-                disabled={submitting}
-                style={{ marginTop: "0.5rem" }}
-              >
-                Remover logo
-              </button>
-            </div>
-          ) : null}
-        </div>
+        <ImageField
+          id="logo"
+          label="Logo"
+          previewUrl={logoPreview}
+          previewAlt="Pré-visualização do logo"
+          onChange={handleLogoChange}
+          onRemove={handleRemoveLogo}
+          disabled={submitting}
+        />
 
-        <div className={styles.label}>
-          Imagem hero
-          <input
-            id="heroImage"
-            name="heroImage"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className={styles.input}
-            onChange={handleHeroChange}
-            disabled={submitting}
-          />
-          {heroPreview ? (
-            <div style={{ marginTop: "0.75rem" }}>
-              <Image
-                src={heroPreview}
-                alt="Pré-visualização do hero"
-                width={320}
-                height={120}
-                unoptimized
-                style={{ objectFit: "cover", borderRadius: "4px" }}
-              />
-              <button
-                type="button"
-                className={styles.cancel}
-                onClick={handleRemoveHero}
-                disabled={submitting}
-                style={{ marginTop: "0.5rem" }}
-              >
-                Remover imagem hero
-              </button>
-            </div>
-          ) : null}
-        </div>
+        <ImageField
+          id="heroImage"
+          label="Imagem de destaque"
+          previewUrl={heroPreview}
+          previewAlt="Pré-visualização da imagem de destaque"
+          shape="wide"
+          onChange={handleHeroChange}
+          onRemove={handleRemoveHero}
+          disabled={submitting}
+        />
 
         <label className={styles.label} htmlFor="heroAlt">
-          Alt da imagem hero
+          Descrição da imagem de destaque
           <input
             id="heroAlt"
             name="heroAlt"
@@ -239,10 +200,15 @@ export function StoreForm({ settings }: StoreFormProps) {
             onChange={(e) => setHeroAlt(e.target.value)}
             disabled={submitting}
           />
+          <span className={styles.hint}>
+            Lida em voz alta para quem não enxerga a imagem
+          </span>
         </label>
       </div>
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+
+      {saved ? <p className={styles.success} role="status">Informações da loja salvas.</p> : null}
 
       <div className={styles.actions}>
         <button

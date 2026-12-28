@@ -1,127 +1,237 @@
 .page {
   width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  width: 100%;
-  padding: 1.75rem 1.6rem 1.5rem;
+  gap: 1.5rem;
+  padding: 2rem;
+  border: 1px solid var(--mamute-line);
+  border-radius: var(--radius-lg);
   background: var(--mamute-white);
-  border-radius: 1rem;
-  box-shadow: 0 6px 18px rgba(28, 31, 74, 0.08);
+  box-shadow: var(--shadow-sm);
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 1.75rem;
+  border: none;
+  border-bottom: 1px solid var(--mamute-line);
+}
+
+.groupTitle {
+  margin-bottom: 1rem;
+  padding: 0;
+  color: var(--mamute-blue-deep);
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem 1.15rem;
+  gap: 1.25rem;
+}
+
+.gridWide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.full {
+  grid-column: 1 / -1;
 }
 
 .label {
   display: grid;
   align-self: start;
-  gap: 0.4rem;
-  font-size: 0.92rem;
-  font-weight: 600;
+  gap: 0.375rem;
   color: var(--mamute-blue);
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 .input {
   width: 100%;
-  padding: 0.85rem 1rem;
-  border: 2px solid #d9dced;
-  border-radius: 0.95rem;
-  background: #fafbff;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--mamute-control-line);
+  border-radius: var(--radius-md);
+  background-color: var(--mamute-white);
   color: var(--mamute-ink);
-  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+select.input {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c6191' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-position: right 1rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+textarea.input {
+  min-height: 5.5rem;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .input:focus {
   outline: none;
   border-color: var(--mamute-blue);
-  background: var(--mamute-white);
-  box-shadow: 0 0 0 4px rgba(63, 68, 155, 0.15);
+  box-shadow: var(--focus-ring);
 }
 
 .input:disabled {
-  opacity: 0.7;
+  background-color: var(--mamute-bg);
+  color: var(--mamute-muted);
   cursor: not-allowed;
 }
 
 .hint {
-  font-size: 0.8rem;
-  font-weight: 500;
   color: var(--mamute-muted);
+  font-size: max(0.8125rem, 12px);
+  font-weight: 500;
+}
+
+.error,
+.success {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 .error {
-  margin: 0;
-  padding: 0.7rem 0.85rem;
-  border-radius: 0.85rem;
-  background: #ffe8e8;
+  background: var(--mamute-error-soft);
   color: var(--mamute-error);
-  font-size: 0.9rem;
-  font-weight: 600;
+}
+
+.success {
+  background: var(--mamute-success-soft);
+  color: var(--mamute-success);
 }
 
 .actions {
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
-  margin-top: 0.35rem;
 }
 
 .cancel,
 .submit {
-  padding: 0.85rem 1.4rem;
-  border: none;
-  border-radius: 999px;
+  min-width: 8rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    transform 0.18s ease,
-    background-color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: background-color 0.18s ease;
 }
 
 .cancel {
-  background: #eceff5;
-  color: var(--mamute-ink);
+  border-color: var(--mamute-control-line);
+  background: var(--mamute-white);
+  color: var(--mamute-blue);
 }
 
 .cancel:hover:not(:disabled) {
-  background: #e1e5ef;
+  background: var(--mamute-blue-soft);
 }
 
 .submit {
   background: var(--mamute-yellow);
   color: var(--mamute-blue-deep);
-  box-shadow: 0 5px 5px rgba(46, 51, 120, 0.18);
 }
 
 .submit:hover:not(:disabled) {
   background: var(--mamute-yellow-hover);
-  transform: translateY(-2px);
 }
 
 .cancel:disabled,
 .submit:disabled {
   opacity: 0.65;
   cursor: not-allowed;
-  box-shadow: none;
-  transform: none;
+}
+
+/* Horários da loja */
+.days {
+  display: grid;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 12rem) minmax(0, 12rem) 7rem;
+  align-items: end;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--mamute-line);
+}
+
+.day:first-child {
+  padding-top: 0;
+}
+
+.day:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.dayName {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--mamute-blue-deep);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  color: var(--mamute-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--mamute-blue);
+}
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px) {
-  .grid {
-    grid-template-columns: 1fr;
+  .form {
+    padding: 1.25rem 1rem;
+  }
+
+  .grid,
+  .gridWide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .actions {
@@ -131,5 +241,23 @@
   .cancel,
   .submit {
     width: 100%;
+  }
+
+  .day {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.75rem;
+  }
+
+  .day .input {
+    padding-inline: 0.75rem;
+  }
+
+  .dayName {
+    order: -2;
+  }
+
+  .check {
+    order: -1;
+    justify-self: end;
   }
 }

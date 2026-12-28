@@ -99,14 +99,17 @@ export function CategoryForm({ category }: CategoryFormProps) {
             required
             disabled={submitting}
           />
+          <span className={styles.hint}>
+            Endereço da seção no cardápio. Ex.: sorvetes-de-massa
+          </span>
         </label>
 
-        <label className={styles.label} htmlFor="description">
+        <label className={`${styles.label} ${styles.full}`} htmlFor="description">
           Descrição
-          <input
+          <textarea
             id="description"
             name="description"
-            type="text"
+            rows={3}
             className={styles.input}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -143,7 +146,7 @@ export function CategoryForm({ category }: CategoryFormProps) {
         </label>
       </div>
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
       <div className={styles.actions}>
         <button

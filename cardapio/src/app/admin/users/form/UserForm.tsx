@@ -128,7 +128,7 @@ export function UserForm({ user }: UserFormProps) {
         </label>
 
         <label className={styles.label} htmlFor="displayUsername">
-          Display
+          Nome de exibição
           <input
             id="displayUsername"
             name="displayUsername"
@@ -158,7 +158,9 @@ export function UserForm({ user }: UserFormProps) {
             <span className={styles.hint}>
               Deixe em branco para manter a senha atual
             </span>
-          ) : null}
+          ) : (
+            <span className={styles.hint}>Mínimo de 8 caracteres</span>
+          )}
         </label>
 
         <label className={styles.label} htmlFor="role">
@@ -192,7 +194,7 @@ export function UserForm({ user }: UserFormProps) {
         </label>
       </div>
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
       <div className={styles.actions}>
         <button

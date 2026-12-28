@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
@@ -27,6 +29,7 @@ export default function LoginForm({ logoUrl, brandName }: LoginFormProps) {
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
 
+	const [showPassword, setShowPassword] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 
@@ -96,7 +99,9 @@ export default function LoginForm({ logoUrl, brandName }: LoginFormProps) {
 				<section className={styles.card}>
 					<div className={styles.header}>
 						<h1 className={styles.title}>Entrar no painel</h1>
-						<p className={styles.subtitle}>Bem-vindo</p>
+						<p className={styles.subtitle}>
+							Que bom ter você aqui. Informe seus dados para gerenciar o cardápio.
+						</p>
 					</div>
 
 					<form className={styles.form} onSubmit={handleSubmit} noValidate>
@@ -107,6 +112,8 @@ export default function LoginForm({ logoUrl, brandName }: LoginFormProps) {
 								name="username"
 								type="text"
 								autoComplete="username"
+								autoCapitalize="none"
+								spellCheck={false}
 								className={styles.input}
 								value={username}
 								onChange={(event) => setUsername(event.target.value)}
@@ -116,23 +123,37 @@ export default function LoginForm({ logoUrl, brandName }: LoginFormProps) {
 							/>
 						</label>
 
-						<label className={styles.label} htmlFor="password">
-							Senha
-							<input
-								id="password"
-								name="password"
-								type="password"
-								autoComplete="current-password"
-								className={styles.input}
-								value={password}
-								onChange={(event) => setPassword(event.target.value)}
-								required
-								minLength={1}
-								disabled={submitting}
-							/>
-						</label>
+						<div className={styles.label}>
+							<label htmlFor="password">Senha</label>
+							<div className={styles.passwordField}>
+								<input
+									id="password"
+									name="password"
+									type={showPassword ? "text" : "password"}
+									autoComplete="current-password"
+									className={styles.input}
+									value={password}
+									onChange={(event) => setPassword(event.target.value)}
+									required
+									minLength={1}
+									disabled={submitting}
+								/>
+								<button
+									type="button"
+									className={styles.reveal}
+									onClick={() => setShowPassword((current) => !current)}
+									aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+								>
+									{showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+								</button>
+							</div>
+						</div>
 
-						{error ? <p className={styles.error}>{error}</p> : null}
+						{error ? (
+							<p className={styles.error} role="alert">
+								{error}
+							</p>
+						) : null}
 
 						<button
 							type="submit"
@@ -143,6 +164,11 @@ export default function LoginForm({ logoUrl, brandName }: LoginFormProps) {
 							{submitting ? "Entrando…" : "Entrar"}
 						</button>
 					</form>
+
+					<Link href="/" className={styles.backLink}>
+						<ArrowLeft size={16} aria-hidden="true" />
+						Ver o cardápio
+					</Link>
 				</section>
 			</div>
 		</div>

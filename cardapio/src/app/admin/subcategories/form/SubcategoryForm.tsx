@@ -135,7 +135,7 @@ export function SubcategoryForm({ subcategory, categories }: SubcategoryFormProp
         </label>
       </div>
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
       <div className={styles.actions}>
         <button

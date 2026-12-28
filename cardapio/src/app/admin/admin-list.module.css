@@ -1,94 +1,108 @@
 .page {
   width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
 }
 
 .toolbar {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   margin-bottom: 1rem;
 }
 
-.newButton {
+.summary {
+  margin: 0 auto 0 0;
+  color: var(--mamute-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.newButton,
+.filterButton,
+.clearButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.7rem 1.4rem;
-  border-radius: 999px;
-  background: var(--mamute-yellow);
-  color: var(--mamute-blue-deep);
-  font-size: 0.98rem;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: 0.9375rem;
   font-weight: 700;
+  line-height: 1.2;
   text-decoration: none;
-  box-shadow: 0 5px 5px rgba(46, 51, 120, 0.18);
-  transition:
-    transform 0.18s ease,
-    background-color 0.18s ease;
-}
-
-.newButton:hover {
-  background: var(--mamute-yellow-hover);
-  transform: translateY(-2px);
-}
-
-.filterButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1.2rem;
-  border: 1.5px solid #d9dced;
-  border-radius: 999px;
-  background: var(--mamute-white);
-  color: var(--mamute-blue);
-  font-size: 0.98rem;
-  font-weight: 700;
   cursor: pointer;
   transition:
-    transform 0.18s ease,
     background-color 0.18s ease,
     border-color 0.18s ease;
 }
 
-.filterButton:hover {
-  background: #f7f8fc;
+.newButton {
+  background: var(--mamute-yellow);
+  color: var(--mamute-blue-deep);
+}
+
+.newButton:hover {
+  background: var(--mamute-yellow-hover);
+}
+
+.filterButton {
+  border-color: var(--mamute-control-line);
+  background: var(--mamute-white);
+  color: var(--mamute-blue);
+}
+
+.filterButton:hover,
+.filterButton[data-active="true"] {
   border-color: var(--mamute-blue);
-  transform: translateY(-2px);
+  background: var(--mamute-blue-soft);
+}
+
+.clearButton {
+  padding-inline: 0.75rem;
+  background: transparent;
+  color: var(--mamute-blue);
+}
+
+.clearButton:hover {
+  background: var(--mamute-blue-soft);
 }
 
 .tableWrap {
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  border-radius: 1rem;
-  box-shadow: 0 6px 18px rgba(28, 31, 74, 0.08);
+  border: 1px solid var(--mamute-line);
+  border-radius: var(--radius-lg);
+  background: var(--mamute-white);
+  box-shadow: var(--shadow-sm);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--mamute-white);
-  border-radius: 1rem;
 }
 
 .table th,
 .table td {
-  padding: 0.85rem 1rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--mamute-line);
   text-align: left;
-  border-bottom: 1px solid #eceff5;
 }
 
 .table th {
-  color: var(--mamute-ink);
-  font-size: 0.82rem;
+  background: var(--mamute-blue-soft);
+  color: var(--mamute-blue-deep);
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  background: #f7f8fc;
+  white-space: nowrap;
 }
 
 .table td {
-  color: #3a3f63;
-  font-size: 0.95rem;
+  color: var(--mamute-ink);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
 }
 
 .table tbody tr:last-child td {
@@ -97,16 +111,31 @@
 
 .clickableRow {
   position: relative;
+  transition: background-color 0.15s ease;
 }
 
-.clickableRow:hover td {
-  background: #f7f8fc;
+.clickableRow:hover {
+  background: var(--mamute-surface-alt);
+}
+
+.clickableRow:focus-within {
+  outline: 3px solid var(--mamute-blue);
+  outline-offset: -3px;
 }
 
 .stretchedLink {
-  color: inherit;
-  font-weight: 600;
+  color: var(--mamute-blue);
+  font-weight: 700;
   text-decoration: none;
+}
+
+.stretchedLink:focus-visible {
+  outline: none;
+}
+
+.clickableRow:hover .stretchedLink {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .stretchedLink::after {
@@ -116,8 +145,80 @@
 }
 
 .table td.emptyCell {
-  padding: 1.4rem 1rem;
+  padding: 3rem 1.25rem;
   color: var(--mamute-muted);
-  font-size: 0.95rem;
   text-align: center;
+}
+
+/* No celular cada linha vira um bloco, sem rolagem lateral. */
+@media (max-width: 720px) {
+  .summary {
+    flex: 1 0 100%;
+  }
+
+  .newButton,
+  .filterButton {
+    flex: 1 1 auto;
+  }
+
+  .table,
+  .table tbody,
+  .table tr:not(.clickableRow) {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .clickableRow {
+    display: flex;
+    flex-direction: column;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--mamute-line);
+  }
+
+  .clickableRow:last-child {
+    border-bottom: none;
+  }
+
+  .clickableRow td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.1875rem 0;
+    border-bottom: none;
+    text-align: right;
+  }
+
+  /* O nome encabeça o bloco. */
+  .clickableRow td:has(.stretchedLink) {
+    order: -1;
+    font-size: 1.0625rem;
+    text-align: left;
+  }
+
+  .clickableRow td:has(.stretchedLink)::before {
+    display: none;
+  }
+
+  .clickableRow td:empty {
+    display: none;
+  }
+
+  .clickableRow td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--mamute-muted);
+    font-weight: 600;
+  }
+
+  .table td.emptyCell {
+    display: block;
+    padding: 2rem 1rem;
+  }
 }

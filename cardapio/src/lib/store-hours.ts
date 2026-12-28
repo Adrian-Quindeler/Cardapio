@@ -63,11 +63,13 @@ export function formatHoursRange(openTime: string, closeTime: string) {
 	return `${formatStoreTime(openTime)} – ${formatStoreTime(closeTime)}`;
 }
 
+/** Agrupa dias seguidos com o mesmo horário. Dias fechados ficam de fora, salvo se todos forem. */
 export function groupStoreHoursForDisplay(
 	hours: StoreHoursRow[],
 ): StoreHoursDisplayGroup[] {
 	const byDay = new Map(hours.map((row) => [row.dayOfWeek, row]));
 	const groups: StoreHoursDisplayGroup[] = [];
+	const allClosed = hours.every((row) => row.isClosed);
 
 	let index = 0;
 
@@ -103,7 +105,9 @@ export function groupStoreHoursForDisplay(
 				? formatHoursRange(startRow.openTime, startRow.closeTime)
 				: "—";
 
-		groups.push({ label, hours: hoursLabel });
+		if (!startRow.isClosed || allClosed) {
+			groups.push({ label, hours: hoursLabel });
+		}
 		index = endIndex + 1;
 	}
 
