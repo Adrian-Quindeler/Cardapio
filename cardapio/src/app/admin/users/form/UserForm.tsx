@@ -151,7 +151,7 @@ export function UserForm({ user }: UserFormProps) {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required={!isEdit}
-            minLength={isEdit ? undefined : 6}
+            minLength={isEdit ? undefined : 8}
             disabled={submitting}
           />
           {isEdit ? (

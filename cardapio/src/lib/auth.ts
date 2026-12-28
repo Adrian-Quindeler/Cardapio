@@ -15,17 +15,29 @@ export const auth = betterAuth({
       account: schema.account,
       session: schema.session,
       verification: schema.verification,
+      rateLimit: schema.rateLimit,
     },
   }),
 
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
 
-  trustedOrigins: [
-    "http://localhost:3000",
-    "https://*.ngrok-free.app",
-    "https://*.ngrok-free.dev",
-  ],
+  // Em produção, só a origem de BETTER_AUTH_URL é aceita.
+  trustedOrigins:
+    process.env.NODE_ENV === "development"
+      ? [
+          "http://localhost:3000",
+          "https://*.ngrok-free.app",
+          "https://*.ngrok-free.dev",
+        ]
+      : [],
+
+  // Guardado no banco: em serverless, a memória não é compartilhada entre instâncias.
+  rateLimit: {
+    storage: "database",
+  },
+
+  disabledPaths: ["/is-username-available"],
 
   emailAndPassword: {
     enabled: true,

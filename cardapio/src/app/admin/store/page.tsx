@@ -1,9 +1,12 @@
 import { SetAdminTitle } from "@/components/admin/SetAdminTitle";
+import { requirePageAuth } from "@/middleware/auth";
 import { StoreSettingsService } from "@/services/store-settings.service";
 import { StoreForm } from "./StoreForm";
 import styles from "../admin-form.module.css";
 
 export default async function AdminStorePage() {
+  await requirePageAuth();
+
   const settings = await new StoreSettingsService().get();
 
   const initialSettings = settings

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { categories } from "../../../../../drizzle/schema";
 import { SetAdminTitle } from "@/components/admin/SetAdminTitle";
+import { requirePageAuth } from "@/middleware/auth";
 import { CategoryForm } from "./CategoryForm";
 import styles from "../../admin-form.module.css";
 
@@ -11,6 +12,8 @@ type PageProps = {
 };
 
 export default async function CategoryFormPage({ searchParams }: PageProps) {
+  await requirePageAuth();
+
   const { id } = await searchParams;
   let initialCategory = null;
 

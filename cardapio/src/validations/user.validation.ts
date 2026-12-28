@@ -20,7 +20,7 @@ export const createUserSchema = z.object({
   email: emailSchema,
   username: usernameSchema,
   displayUsername: displayUsernameSchema,
-  password: z.string().min(6, "Senha deve ter no mínimo 6 caracteres"),
+  password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres"),
   role: userRoleSchema,
   status: userStatusSchema,
 });
@@ -35,8 +35,8 @@ export const updateUserSchema = z
     role: userRoleSchema,
     status: userStatusSchema,
   })
-  .refine((data) => !data.password || data.password.length >= 6, {
-    message: "Senha deve ter no mínimo 6 caracteres",
+  .refine((data) => !data.password || data.password.length >= 8, {
+    message: "Senha deve ter no mínimo 8 caracteres",
     path: ["password"],
   });
 

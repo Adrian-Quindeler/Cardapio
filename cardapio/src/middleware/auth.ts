@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import type { UserRole } from "@/types/user";
 
@@ -33,6 +34,37 @@ export async function requireRole(roles: UserRole[]) {
 
   if (!role || !roles.includes(role)) {
     throw new Error("FORBIDDEN");
+  }
+
+  return session;
+}
+
+/**
+ * Versão para páginas: em vez de lançar erro, redireciona quem não tem acesso.
+ */
+export async function requirePageAuth() {
+  try {
+    return await requireAuth();
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "UNAUTHORIZED") {
+        redirect("/auth/login");
+      }
+      // Vai para a home: o login devolveria a sessão ativa para /admin em loop.
+      if (error.message === "INACTIVE_USER") {
+        redirect("/");
+      }
+    }
+    throw error;
+  }
+}
+
+export async function requirePageRole(roles: UserRole[]) {
+  const session = await requirePageAuth();
+  const role = (session.user as { role?: UserRole }).role;
+
+  if (!role || !roles.includes(role)) {
+    redirect("/admin");
   }
 
   return session;

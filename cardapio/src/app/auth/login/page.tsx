@@ -3,6 +3,8 @@ import { getStoreSettings } from "@/lib/home-data";
 import LoginForm from "@/app/auth/login/LoginForm";
 import styles from "./page.module.css";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Página /auth/login.
  *

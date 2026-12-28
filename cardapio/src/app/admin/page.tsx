@@ -8,6 +8,8 @@ import {
   Users,
 } from "lucide-react";
 import { SetAdminTitle } from "@/components/admin/SetAdminTitle";
+import { requirePageAuth } from "@/middleware/auth";
+import type { UserRole } from "@/types/user";
 import styles from "./page.module.css";
 
 const CARDS = [
@@ -46,15 +48,20 @@ const CARDS = [
     label: "Usuários",
     icon: Users,
     tone: styles.toneTeal,
+    adminOnly: true,
   },
 ] as const;
 
-export default function AdminDashboardPage() {
+export default async function AdminDashboardPage() {
+  const session = await requirePageAuth();
+  const role = (session.user as { role?: UserRole }).role;
+  const cards = CARDS.filter((card) => !("adminOnly" in card) || role === "admin");
+
   return (
     <section className={styles.page}>
       <SetAdminTitle title="Painel" />
       <div className={styles.grid}>
-        {CARDS.map((card) => {
+        {cards.map((card) => {
           const Icon = card.icon;
 
           return (

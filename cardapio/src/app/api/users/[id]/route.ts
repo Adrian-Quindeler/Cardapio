@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAuth } from "@/middleware/auth";
+import { requireRole } from "@/middleware/auth";
 import { UserService, UserServiceError } from "@/services/user.service";
 import { updateUserSchema } from "@/validations/user.validation";
 
@@ -18,6 +18,9 @@ function errorResponse(error: unknown) {
     if (error.message === "INACTIVE_USER") {
       return NextResponse.json({ message: "Usuário inativo" }, { status: 403 });
     }
+    if (error.message === "FORBIDDEN") {
+      return NextResponse.json({ message: "Sem permissão" }, { status: 403 });
+    }
   }
 
   return NextResponse.json(
@@ -32,7 +35,7 @@ type RouteContext = {
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
-    await requireAuth();
+    await requireRole(["admin"]);
 
     const { id } = await context.params;
     const body = await request.json();

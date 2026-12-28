@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { account, user } from "../../drizzle/schema";
+import { account, session, user } from "../../drizzle/schema";
 import type { User, UserRole, UserStatus } from "@/types/user";
 
 type UserRow = typeof user.$inferSelect;
@@ -68,28 +68,30 @@ export class UserRepository {
   async create(data: CreateUserRecord): Promise<User> {
     const now = new Date();
 
-    await db.insert(user).values({
-      id: data.id,
-      name: data.name,
-      email: data.email,
-      emailVerified: false,
-      image: null,
-      createdAt: now,
-      updatedAt: now,
-      username: data.username,
-      displayUsername: data.displayUsername,
-      role: data.role,
-      status: data.status,
-    });
+    await db.transaction(async (tx) => {
+      await tx.insert(user).values({
+        id: data.id,
+        name: data.name,
+        email: data.email,
+        emailVerified: false,
+        image: null,
+        createdAt: now,
+        updatedAt: now,
+        username: data.username,
+        displayUsername: data.displayUsername,
+        role: data.role,
+        status: data.status,
+      });
 
-    await db.insert(account).values({
-      id: randomUUID(),
-      accountId: data.id,
-      providerId: "credential",
-      userId: data.id,
-      password: data.passwordHash,
-      createdAt: now,
-      updatedAt: now,
+      await tx.insert(account).values({
+        id: randomUUID(),
+        accountId: data.id,
+        providerId: "credential",
+        userId: data.id,
+        password: data.passwordHash,
+        createdAt: now,
+        updatedAt: now,
+      });
     });
 
     const created = await this.findById(data.id);
@@ -102,46 +104,53 @@ export class UserRepository {
   async update(id: string, data: UpdateUserRecord): Promise<User> {
     const now = new Date();
 
-    await db
-      .update(user)
-      .set({
-        name: data.name,
-        email: data.email,
-        username: data.username,
-        displayUsername: data.displayUsername,
-        role: data.role,
-        status: data.status,
-        updatedAt: now,
-      })
-      .where(eq(user.id, id));
-
-    if (data.passwordHash) {
-      const [existingAccount] = await db
-        .select({ id: account.id })
-        .from(account)
-        .where(and(eq(account.userId, id), eq(account.providerId, "credential")))
-        .limit(1);
-
-      if (existingAccount) {
-        await db
-          .update(account)
-          .set({
-            password: data.passwordHash,
-            updatedAt: now,
-          })
-          .where(eq(account.id, existingAccount.id));
-      } else {
-        await db.insert(account).values({
-          id: randomUUID(),
-          accountId: id,
-          providerId: "credential",
-          userId: id,
-          password: data.passwordHash,
-          createdAt: now,
+    await db.transaction(async (tx) => {
+      await tx
+        .update(user)
+        .set({
+          name: data.name,
+          email: data.email,
+          username: data.username,
+          displayUsername: data.displayUsername,
+          role: data.role,
+          status: data.status,
           updatedAt: now,
-        });
+        })
+        .where(eq(user.id, id));
+
+      if (data.passwordHash) {
+        const [existingAccount] = await tx
+          .select({ id: account.id })
+          .from(account)
+          .where(and(eq(account.userId, id), eq(account.providerId, "credential")))
+          .limit(1);
+
+        if (existingAccount) {
+          await tx
+            .update(account)
+            .set({
+              password: data.passwordHash,
+              updatedAt: now,
+            })
+            .where(eq(account.id, existingAccount.id));
+        } else {
+          await tx.insert(account).values({
+            id: randomUUID(),
+            accountId: id,
+            providerId: "credential",
+            userId: id,
+            password: data.passwordHash,
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
       }
-    }
+
+      // Senha trocada ou usuário inativado: encerra as sessões abertas.
+      if (data.passwordHash || data.status === "inactive") {
+        await tx.delete(session).where(eq(session.userId, id));
+      }
+    });
 
     const updated = await this.findById(id);
     if (!updated) {

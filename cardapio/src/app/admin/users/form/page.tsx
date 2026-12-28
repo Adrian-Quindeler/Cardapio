@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { SetAdminTitle } from "@/components/admin/SetAdminTitle";
+import { requirePageRole } from "@/middleware/auth";
 import { UserService } from "@/services/user.service";
 import { UserForm } from "./UserForm";
 import styles from "../../admin-form.module.css";
@@ -9,6 +10,8 @@ type PageProps = {
 };
 
 export default async function UserFormPage({ searchParams }: PageProps) {
+  await requirePageRole(["admin"]);
+
   const { id } = await searchParams;
   let initialUser = null;
 

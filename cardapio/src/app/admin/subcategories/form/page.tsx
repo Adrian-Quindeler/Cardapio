@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { asc, eq } from "drizzle-orm";
 import { subcategories, categories } from "../../../../../drizzle/schema";
 import { SetAdminTitle } from "@/components/admin/SetAdminTitle";
+import { requirePageAuth } from "@/middleware/auth";
 import { SubcategoryForm } from "./SubcategoryForm";
 import styles from "../../admin-form.module.css";
 
@@ -11,6 +12,8 @@ type PageProps = {
 };
 
 export default async function SubcategoryFormPage({ searchParams }: PageProps) {
+  await requirePageAuth();
+
   const { id } = await searchParams;
 
   const categoryList = await db

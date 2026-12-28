@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAuth } from "@/middleware/auth";
+import { requireRole } from "@/middleware/auth";
 import { UserService, UserServiceError } from "@/services/user.service";
 import { createUserSchema } from "@/validations/user.validation";
 
@@ -18,6 +18,9 @@ function errorResponse(error: unknown) {
     if (error.message === "INACTIVE_USER") {
       return NextResponse.json({ message: "Usuário inativo" }, { status: 403 });
     }
+    if (error.message === "FORBIDDEN") {
+      return NextResponse.json({ message: "Sem permissão" }, { status: 403 });
+    }
   }
 
   return NextResponse.json(
@@ -35,7 +38,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    await requireAuth();
+    await requireRole(["admin"]);
 
     const body = await request.json();
     const parsed = createUserSchema.safeParse(body);

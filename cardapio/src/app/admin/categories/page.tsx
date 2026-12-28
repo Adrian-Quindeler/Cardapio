@@ -2,10 +2,13 @@ import { db } from "@/lib/db";
 import { asc } from "drizzle-orm";
 import { categories } from "../../../../drizzle/schema";
 import { SetAdminTitle } from "@/components/admin/SetAdminTitle";
+import { requirePageAuth } from "@/middleware/auth";
 import { CategoriesTable } from "./CategoriesTable";
 import styles from "../admin-list.module.css";
 
 export default async function AdminCategoriesPage() {
+	await requirePageAuth();
+
 	const listaCategorias = await db
 		.select({
 			id: categories.id,

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { asc } from "drizzle-orm";
 import { user } from "../../../../drizzle/schema";
 import { SetAdminTitle } from "@/components/admin/SetAdminTitle";
+import { requirePageRole } from "@/middleware/auth";
 import styles from "../admin-list.module.css";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -16,6 +17,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function AdminUsersPage() {
+	await requirePageRole(["admin"]);
+
 	const listaUsuarios = await db
 		.select({
 			id: user.id,

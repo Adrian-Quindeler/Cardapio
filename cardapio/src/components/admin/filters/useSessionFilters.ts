@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 export const ADMIN_FILTER_KEYS = {
 	categories: "admin.filters.categories",
@@ -64,12 +64,9 @@ export function matchesText(value: string | null | undefined, query: string) {
 }
 
 export function useSessionFilters<T extends Record<string, string>>(key: string, defaults: T) {
-	const defaultsRef = useRef(defaults);
-	defaultsRef.current = defaults;
-
 	const getSnapshot = useCallback(() => readRaw(key), [key]);
 	const raw = useSyncExternalStore(subscribe, getSnapshot, () => null);
-	const applied = useMemo(() => parseFilters(raw, defaultsRef.current), [raw]);
+	const applied = useMemo(() => parseFilters(raw, defaults), [raw, defaults]);
 
 	const apply = useCallback(
 		(values: T) => {

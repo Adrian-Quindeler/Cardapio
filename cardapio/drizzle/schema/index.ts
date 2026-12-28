@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { user, session, account, verification, userRelations, sessionRelations, accountRelations } from "./auth";
+import { user, session, account, verification, rateLimit, userRelations, sessionRelations, accountRelations } from "./auth";
 import { categories } from "./categories";
 import { subcategories } from "./subcategories";
 import { products } from "./products";
@@ -30,6 +30,7 @@ export {
   session,
   account,
   verification,
+  rateLimit,
   userRelations,
   sessionRelations,
   accountRelations,

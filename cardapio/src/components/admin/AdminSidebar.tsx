@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import type { UserRole } from "@/types/user";
 import styles from "./AdminSidebar.module.css";
 
 const QUICK_LINKS = [
@@ -27,7 +28,7 @@ const QUICK_LINKS = [
   { href: "/admin/products", label: "Produtos", icon: IceCreamCone },
   { href: "/admin/store-hours", label: "Horários da loja", icon: Clock },
   { href: "/admin/store", label: "Informações da loja", icon: Store },
-  { href: "/admin/users", label: "Usuários", icon: Users },
+  { href: "/admin/users", label: "Usuários", icon: Users, adminOnly: true },
 ] as const;
 
 function isActivePath(pathname: string, href: string) {
@@ -45,6 +46,7 @@ type AdminSidebarProps = {
     brandName: string;
     logoUrl: string | null;
   } | null;
+  role?: UserRole;
 };
 
 export function AdminSidebar({
@@ -54,11 +56,15 @@ export function AdminSidebar({
   onClose,
   onNavigate,
   storeSettings,
+  role,
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
+  const quickLinks = QUICK_LINKS.filter(
+    (item) => !("adminOnly" in item) || role === "admin",
+  );
   const brandName = storeSettings?.brandName ?? "Mamute";
   const logoUrl = storeSettings?.logoUrl || "/images/icone.png";
 
@@ -115,7 +121,7 @@ export function AdminSidebar({
 
       <nav className={styles.nav} aria-label="Acesso rápido">
         <p className={styles.sectionLabel}>Acesso rápido</p>
-        {QUICK_LINKS.map((item) => {
+        {quickLinks.map((item) => {
           const Icon = item.icon;
           const active = isActivePath(pathname, item.href);
 

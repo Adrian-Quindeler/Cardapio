@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidImagePublicId, isValidImageUrl } from "@/validations/image.validation";
 
 const statusSchema = z.enum(["active", "inactive"]);
 
@@ -9,8 +10,18 @@ export const createProductSchema = z.object({
   retailPrice: z.number().min(0, "Preço varejo deve ser >= 0"),
   wholesalePrice: z.number().min(0, "Preço atacado deve ser >= 0"),
   wholesaleQuantity: z.number().int().min(1).default(50),
-  imageUrl: z.string().trim().optional().default(""),
-  imagePublicId: z.string().trim().optional().default(""),
+  imageUrl: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine(isValidImageUrl, "URL de imagem inválida"),
+  imagePublicId: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine((value) => isValidImagePublicId(value, "cardapio/products"), "Imagem inválida"),
   displayOrder: z.number().int().min(0).default(0),
   status: statusSchema.default("active"),
 });

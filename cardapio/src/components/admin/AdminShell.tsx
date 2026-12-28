@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AdminHeader } from "./AdminHeader";
 import { AdminSidebar } from "./AdminSidebar";
+import type { UserRole } from "@/types/user";
 import styles from "./AdminShell.module.css";
 
 type StoreBrand = {
@@ -14,17 +15,22 @@ type StoreBrand = {
 export function AdminShell({
   children,
   storeSettings,
+  role,
 }: Readonly<{
   children: React.ReactNode;
   storeSettings: StoreBrand;
+  role?: UserRole;
 }>) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => {
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 720px)");
@@ -62,6 +68,7 @@ export function AdminShell({
         onClose={() => setMobileOpen(false)}
         onNavigate={() => setMobileOpen(false)}
         storeSettings={storeSettings}
+        role={role}
       />
       {mobileOpen ? (
         <button

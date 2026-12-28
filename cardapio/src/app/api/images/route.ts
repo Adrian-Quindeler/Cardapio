@@ -19,25 +19,12 @@ function errorResponse(error: unknown) {
 
 export async function POST(request: Request) {
   try {
-    console.log("[images] início");
-
     await requireAuth();
-    console.log("[images] auth OK");
 
     const formData = await request.formData();
-    console.log("[images] formData OK");
 
     const file = formData.get("file");
     const folder = formData.get("folder");
-
-    console.log("[images] file:", {
-      isFile: file instanceof File,
-      name: file instanceof File ? file.name : null,
-      type: file instanceof File ? file.type : null,
-      size: file instanceof File ? file.size : null,
-    });
-
-    console.log("[images] folder:", folder);
 
     if (!(file instanceof File)) {
       return NextResponse.json(
@@ -55,11 +42,7 @@ export async function POST(request: Request) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    console.log("[images] buffer criado:", buffer.length);
-
     const mimeType = file.type || "application/octet-stream";
-
-    console.log("[images] chamando ImageService");
 
     const result = await new ImageService().upload({
       buffer,
@@ -67,8 +50,6 @@ export async function POST(request: Request) {
       size: file.size,
       folder,
     });
-
-    console.log("[images] upload OK:", result);
 
     return NextResponse.json(result, { status: 201 });
   } catch (error) {

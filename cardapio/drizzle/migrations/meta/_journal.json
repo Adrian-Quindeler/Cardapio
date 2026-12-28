@@ -36,6 +36,13 @@
       "when": 1788349625821,
       "tag": "0004_nappy_zarda",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798454135182,
+      "tag": "0005_narrow_valkyrie",
+      "breakpoints": true
     }
   ]
 }

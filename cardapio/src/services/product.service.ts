@@ -1,4 +1,5 @@
 import { ProductRepository } from "@/repositories/product.repository";
+import { SubcategoryRepository } from "@/repositories/subcategory.repository";
 import { ImageService } from "@/services/image.service";
 import type { CreateProductInput, UpdateProductInput } from "@/validations/product.validation";
 
@@ -16,6 +17,7 @@ export class ProductService {
   constructor(
     private readonly repo = new ProductRepository(),
     private readonly imageService = new ImageService(),
+    private readonly subcategories = new SubcategoryRepository(),
   ) {}
 
   async findById(id: string) {
@@ -26,6 +28,8 @@ export class ProductService {
     const imagePublicId = input.imagePublicId ?? "";
 
     try {
+      await this.assertSubcategoryExists(input.subcategoryId);
+
       return await this.repo.create({
         name: input.name,
         description: input.description ?? "",
@@ -57,6 +61,8 @@ export class ProductService {
     const imageChanged = newPublicId !== oldPublicId;
 
     try {
+      await this.assertSubcategoryExists(input.subcategoryId);
+
       const updated = await this.repo.update(id, {
         name: input.name,
         description: input.description ?? "",
@@ -95,6 +101,13 @@ export class ProductService {
 
     if (publicId) {
       await this.imageService.delete(publicId);
+    }
+  }
+
+  private async assertSubcategoryExists(subcategoryId: string) {
+    const found = await this.subcategories.findById(subcategoryId);
+    if (!found) {
+      throw new ProductServiceError("Subcategoria não encontrada", 400);
     }
   }
 }
